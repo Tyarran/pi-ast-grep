@@ -1,0 +1,53 @@
+{
+  "name": "pi-ast-grep",
+  "version": "0.1.0",
+  "description": "pi extension exposing ast-grep: structural search, rewrites and lint",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tyarran/pi-ast-grep.git"
+  },
+  "keywords": [
+    "pi-package",
+    "pi-extension"
+  ],
+  "main": "index.js",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "pi": {
+    "extensions": [
+      "./index.js"
+    ],
+    "skills": [
+      "./skills"
+    ]
+  },
+  "scripts": {
+    "build": "dune build",
+    "fmt": "dune build @fmt --auto-promote",
+    "test": "dune build && jest"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "devDependencies": {
+    "@ast-grep/cli": "^0.51.3",
+    "jest": "^30.0.0"
+  },
+  "jest": {
+    "rootDir": "_build/default/test",
+    "testMatch": [
+      "**/*_test.cjs"
+    ],
+    "moduleFileExtensions": [
+      "cjs",
+      "js"
+    ],
+    "testEnvironment": "node",
+    "moduleNameMapper": {
+      "^@earendil-works/pi-coding-agent$": "<rootDir>/../../../test/stubs/pi-coding-agent.cjs"
+    }
+  }
+}

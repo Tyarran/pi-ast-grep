@@ -1,0 +1,11 @@
+(melange.emit
+ (target jest)
+ (libraries
+  pi_ast_grep
+  pi_ast_grep_core
+  pi_ast_grep_bindings
+  melange-jest.jest)
+ (module_systems
+  (commonjs cjs))
+ (preprocess
+  (pps melange.ppx)))

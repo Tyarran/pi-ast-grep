@@ -1,0 +1,6 @@
+(library
+ (name pi_ast_grep_core)
+ (wrapped false)
+ (modes melange)
+ (preprocess
+  (pps melange.ppx)))
