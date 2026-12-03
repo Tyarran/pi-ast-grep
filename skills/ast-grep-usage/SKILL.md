@@ -81,4 +81,4 @@ Several rules can be separated by `---`.
 - Search: matches grouped by file, `line:column` (1-based) and the first line of the matched code.
 - Preview: the token, the counts, then `- before` / `+ after` per change.
 - Results beyond the `maxResults` setting are cut and reported as `+N not shown`: narrow `paths` or the pattern.
-- `json: true` returns ast-grep's raw JSON (metavariable captures, byte offsets) when the compact output is not enough.
+- `json: true` returns ast-grep's raw JSON (metavariable captures, byte offsets) when the compact output is not enough, as one object: `items` (the ast-grep items, up to `maxResults`), plus `token` for a preview, `notShown` and `warning` when they apply.

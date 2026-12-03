@@ -99,6 +99,26 @@ describe("ast_grep_search", () => {
     );
   });
 
+  testPromise("returns valid JSON with json: true", () => {
+    let (fake, _) = session([|("src/a.ts", source)|]);
+    FakePi.execute(
+      fake,
+      "ast_grep_search",
+      params({|{"pattern": "console.log($$$A)", "json": true}|}),
+    )
+    |> Js.Promise.then_((result: FakePi.result) =>
+         Js.Promise.resolve(
+           expect((
+             result.isError,
+             Json.parse(result.text)
+             |> Option.bind(_, Json.array(_, "items"))
+             |> Option.map(Array.length),
+           ))
+           |> toEqual((false, Some(2))),
+         )
+       );
+  });
+
   testPromise("refuses paths outside the working directory", () => {
     let (fake, _) = session([|("a.ts", source)|]);
     expectResult(

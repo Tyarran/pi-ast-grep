@@ -93,7 +93,9 @@ let search = (pi, params, context: PiTool.context) =>
         (config, outcome) =>
         switch (outcome) {
         | Ok({ items, warning }) when request.target.json =>
-          respond(Format.raw(~max=config.maxResults, ~warning, items))
+          respond(
+            Format.raw(~max=config.maxResults, ~token=None, ~warning, items),
+          )
         | Ok({ items, warning }) =>
           respond(
             Format.search(
@@ -117,7 +119,9 @@ let scan = (pi, params, context: PiTool.context) =>
         pi, workspace, Command.scan(workspace.paths), (config, outcome) =>
         switch (outcome) {
         | Ok({ items, warning }) when target.json =>
-          respond(Format.raw(~max=config.maxResults, ~warning, items))
+          respond(
+            Format.raw(~max=config.maxResults, ~token=None, ~warning, items),
+          )
         | Ok({ items, warning }) =>
           respond(
             Format.scan(
@@ -163,10 +167,12 @@ let previewFiles = (workspace, plan: Plan.t) =>
 
 let showPreview = (~config: Config.t, ~json, ~warning, ~items, token, plan) =>
   json
-    ? "token: "
-      ++ token
-      ++ "\n"
-      ++ Format.raw(~max=config.maxResults, ~warning, items)
+    ? Format.raw(
+        ~max=config.maxResults,
+        ~token=Some(token),
+        ~warning,
+        items,
+      )
     : Format.preview(~max=config.maxResults, ~token, ~warning, plan);
 
 let preview = (pi, params, context: PiTool.context) =>

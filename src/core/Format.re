@@ -114,13 +114,25 @@ let scan = (~max, ~warning, items) =>
     );
   };
 
-let raw = (~max, ~warning, items) => {
+let optionalField = (name, encode, value) =>
+  switch (value) {
+  | Some(value) => [(name, encode(value))]
+  | None => []
+  };
+
+let raw = (~max, ~token, ~warning, items) => {
   let shown = take(max, items);
-  render(
-    withWarning(
-      warning,
-      [Js.Json.stringify(Js.Json.array(shown))]
-      @ notShown(Array.length(items) - Array.length(shown)),
+  let hidden = Array.length(items) - Array.length(shown);
+  Js.Json.stringify(
+    Json.object_(
+      optionalField("token", Js.Json.string, token)
+      @ [("items", Js.Json.array(shown))]
+      @ optionalField(
+          "notShown",
+          count => Js.Json.number(float_of_int(count)),
+          hidden > 0 ? Some(hidden) : None,
+        )
+      @ optionalField("warning", Js.Json.string, warning),
     ),
   );
 };

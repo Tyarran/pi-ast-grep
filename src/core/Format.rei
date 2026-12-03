@@ -2,7 +2,14 @@ let search: (~max: int, ~warning: option(string), array(Match.t)) => string;
 
 let scan: (~max: int, ~warning: option(string), array(Match.t)) => string;
 
-let raw: (~max: int, ~warning: option(string), array(Js.Json.t)) => string;
+let raw:
+  (
+    ~max: int,
+    ~token: option(string),
+    ~warning: option(string),
+    array(Js.Json.t)
+  ) =>
+  string;
 
 let preview:
   (~max: int, ~token: string, ~warning: option(string), Plan.t) => string;

@@ -70,7 +70,7 @@ src/foo.ts:12:5  warning  no-console  Use the logger
 1 finding / 1 file
 ```
 
-`json: true` returns ast-grep's raw JSON instead. The extension also ships two skills, `ast-grep-usage` and `ast-grep-lint-rules`, and adds one line to the system prompt pointing the agent to these tools.
+`json: true` returns ast-grep's raw JSON instead, wrapped in an object: `{"token": "rw_…", "items": [...], "notShown": 12, "warning": "..."}`. `items` holds ast-grep's JSON items, at most `maxResults` of them; `token` (preview only), `notShown` and `warning` are present only when they apply. The extension also ships two skills, `ast-grep-usage` and `ast-grep-lint-rules`, and adds one line to the system prompt pointing the agent to these tools.
 
 ## Configuration
 

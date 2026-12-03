@@ -88,18 +88,43 @@ describe("Format.scan", () => {
   );
 });
 
-describe("Format.raw", () =>
-  test("prints truncated JSON", () =>
+describe("Format.raw", () => {
+  test("wraps the items in an object", () =>
     expect(
       Format.raw(
-        ~max=1,
+        ~max=10,
+        ~token=None,
         ~warning=None,
         Helpers.items({|[{"a":1},{"b":2}]|}),
       ),
     )
-    |> toEqual(Helpers.lines([{|[{"a":1}]|}, "+1 not shown"]))
-  )
-);
+    |> toEqual({|{"items":[{"a":1},{"b":2}]}|})
+  );
+
+  test("reports hidden items and the warning as fields", () =>
+    expect(
+      Format.raw(
+        ~max=1,
+        ~token=None,
+        ~warning=Some("Warning: x"),
+        Helpers.items({|[{"a":1},{"b":2}]|}),
+      ),
+    )
+    |> toEqual({|{"items":[{"a":1}],"notShown":1,"warning":"Warning: x"}|})
+  );
+
+  test("puts the preview token first", () =>
+    expect(
+      Format.raw(
+        ~max=10,
+        ~token=Some("rw_1"),
+        ~warning=None,
+        Helpers.items({|[{"a":1}]|}),
+      ),
+    )
+    |> toEqual({|{"token":"rw_1","items":[{"a":1}]}|})
+  );
+});
 
 describe("Format.preview", () => {
   let plan =
