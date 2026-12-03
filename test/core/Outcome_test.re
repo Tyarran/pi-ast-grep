@@ -26,6 +26,42 @@ describe("Outcome.interpret", () => {
        )
   );
 
+  test("drops the scan notice about error-level findings", () =>
+    expect(
+      Outcome.interpret(
+        ~stdout={|[{"a": 1}]|},
+        ~stderr=
+          "Error: 2 error(s) found in code.\nHelp: Scan succeeded and found error level diagnostics in the codebase.\n",
+      ),
+    )
+    |> toEqual(
+         Ok(
+           {
+             items: [|Helpers.json({|{"a": 1}|})|],
+             warning: None,
+           }: Outcome.success,
+         ),
+       )
+  );
+
+  test("keeps the other warnings next to the scan notice", () =>
+    expect(
+      Outcome.interpret(
+        ~stdout="[]",
+        ~stderr=
+          "Warning: x\nError: 1 error(s) found in code.\nHelp: Scan succeeded and found error level diagnostics in the codebase.\n",
+      ),
+    )
+    |> toEqual(
+         Ok(
+           {
+             items: [||],
+             warning: Some("Warning: x"),
+           }: Outcome.success,
+         ),
+       )
+  );
+
   test("detects a missing configuration", () =>
     expect(
       Outcome.interpret(

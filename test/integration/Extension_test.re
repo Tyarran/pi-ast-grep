@@ -179,6 +179,33 @@ describe("ast_grep_scan", () => {
     );
   });
 
+  testPromise("reports error-level findings without the CLI notice", () => {
+    let (fake, _) =
+      session([|
+        ("sgconfig.yml", "ruleDirs: [rules]\n"),
+        (
+          "rules/no-console.yml",
+          Js.String.replace(
+            ~search="severity: warning",
+            ~replacement="severity: error",
+            lintRule,
+          ),
+        ),
+        ("a.ts", source),
+      |]);
+    expectResult(
+      FakePi.execute(fake, "ast_grep_scan", params("{}")),
+      (
+        false,
+        Helpers.lines([
+          "a.ts:2:1  error  no-console  no console",
+          "a.ts:3:1  error  no-console  no console",
+          "2 findings / 1 file",
+        ]),
+      ),
+    );
+  });
+
   testPromise("says when there is no configuration", () => {
     let (fake, _) = session([|("a.ts", source)|]);
     expectResult(
