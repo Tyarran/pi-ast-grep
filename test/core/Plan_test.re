@@ -35,6 +35,23 @@ describe("Plan.build", () => {
     expect(Plan.changeCount(plan)) |> toEqual(2)
   );
 
+  test("ignores replacements identical to the matched code", () => {
+    let identical =
+      Plan.build(
+        Helpers.decoded([
+          Helpers.item(~text="f(1)", ~replacement=("f(1)", 0, 4), ()),
+          Helpers.item(
+            ~file="b.ts",
+            ~text="g(2)",
+            ~replacement=("g(2)", 0, 4),
+            (),
+          ),
+        ]),
+      );
+    expect((Plan.changeCount(identical), identical.files))
+    |> toEqual((0, []));
+  });
+
   test("skips overlapping matches and keeps the outer one", () => {
     let nested =
       Plan.build(

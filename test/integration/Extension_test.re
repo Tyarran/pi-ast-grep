@@ -291,4 +291,21 @@ log(x)
       (false, "no changes"),
     );
   });
+
+  testPromise("says when the rewrite leaves the code unchanged", () => {
+    let (fake, root) = session([|("a.ts", source)|]);
+    FakePi.execute(
+      fake,
+      "ast_grep_rewrite_preview",
+      params(
+        {|{"pattern": "console.log($$$A)", "rewrite": "console.log($$$A)"}|},
+      ),
+    )
+    |> Js.Promise.then_((result: FakePi.result) =>
+         Js.Promise.resolve(
+           expect((result.isError, result.text, FakePi.read(root, "a.ts")))
+           |> toEqual((false, "no changes", source)),
+         )
+       );
+  });
 });

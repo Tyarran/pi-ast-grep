@@ -17,20 +17,21 @@ type t = {
 };
 
 let toChange = (item: Match.t) =>
-  Option.map(
-    (replacement: Match.replacement) =>
-      (
-        item.file,
-        {
-          line: item.start.line,
-          before: item.text,
-          after: replacement.text,
-          startByte: replacement.startByte,
-          endByte: replacement.endByte,
-        },
-      ),
-    item.replacement,
-  );
+  switch (item.replacement) {
+  | Some(replacement) when replacement.text != item.text =>
+    Some((
+      item.file,
+      {
+        line: item.start.line,
+        before: item.text,
+        after: replacement.text,
+        startByte: replacement.startByte,
+        endByte: replacement.endByte,
+      },
+    ))
+  | Some(_)
+  | None => None
+  };
 
 let byPosition = (left, right) =>
   switch (compare(left.startByte, right.startByte)) {
