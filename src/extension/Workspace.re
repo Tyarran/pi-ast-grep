@@ -5,16 +5,15 @@ type t = {
 
 let canonical = path => Node.realpath(path) |> Option.value(~default=path);
 
-let confine = (~root, requested) =>
-  switch (
-    Paths.within(
-      ~root,
-      canonical(Node.resolvePath(root, Paths.normalizeArgument(requested))),
-    )
-  ) {
-  | Some(relative) => Ok(relative)
+let confine = (~root, requested) => {
+  let resolved = Node.resolvePath(root, Paths.normalizeArgument(requested));
+  switch (Paths.within(~root, canonical(resolved))) {
   | None => Error("path outside the working directory: " ++ requested)
+  | Some(_) when Node.realpath(resolved) == None =>
+    Error("path not found: " ++ requested)
+  | Some(relative) => Ok(relative)
   };
+};
 
 let resolve = (~cwd, requested) => {
   let root = canonical(cwd);

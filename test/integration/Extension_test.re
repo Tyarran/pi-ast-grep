@@ -119,6 +119,18 @@ describe("ast_grep_search", () => {
        );
   });
 
+  testPromise("refuses a path that does not exist", () => {
+    let (fake, _) = session([|("a.ts", source)|]);
+    expectResult(
+      FakePi.execute(
+        fake,
+        "ast_grep_search",
+        params({|{"pattern": "x", "paths": ["a.ts", "missing.ts"]}|}),
+      ),
+      (true, "path not found: missing.ts"),
+    );
+  });
+
   testPromise("refuses paths outside the working directory", () => {
     let (fake, _) = session([|("a.ts", source)|]);
     expectResult(
